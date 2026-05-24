@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Esta línea hace que la página se vea bien en celulares -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feria del Usado 💰</title>
+  <!-- Chart.js para el gráfico de torta -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+  <style>
+    /* =============================================
+       ESTILOS GENERALES
+       ============================================= */
+
+    /* Importar fuente legible y amigable */
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --verde:    #2ecc71;
+      --verde-dk: #27ae60;
+      --rojo:     #e74c3c;
+      --rojo-dk:  #c0392b;
+      --azul:     #3498db;
+      --gris-bg:  #f0f2f5;
+      --blanco:   #ffffff;
+      --texto:    #2c3e50;
+      --gris-lt:  #ecf0f1;
+      --sombra:   0 2px 8px rgba(0,0,0,0.12);
+
+      /* Colores por categoría */
+      --ropa-color:   #9b59b6;
+      --bazar-color:  #e67e22;
+      --electro-color: #2980b9;
+
+      /* Colores por medio de pago */
+      --efectivo-color:      #27ae60;
+      --transferencia-color: #8e44ad;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--gris-bg);
+      color: var(--texto);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* =============================================
+       ENCABEZADO
+       ============================================= */
+
+    header {
+      background: var(--verde);
+      color: white;
+      padding: 18px 20px 14px;
+      text-align: center;
+      box-shadow: var(--sombra);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* =============================================
+       CONTENEDOR PRINCIPAL
+       ============================================= */
+
+    .contenedor {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* =============================================
+       TARJETAS (CARDS)
+       ============================================= */
+
+    .card {
+      background: var(--blanco);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--sombra);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--texto);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid var(--gris-lt);
+      padding-bottom: 10px;
+    }
+
+    /* =============================================
+       FORMULARIO DE VENTA
+       ============================================= */
+
+    .campo {
+      margin-bottom: 14px;
+    }
+
+    .campo label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* Input de monto - grande para celular */
+    .input-monto {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.6rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      text-align: center;
+    }
+
+    .input-monto:focus {
+      border-color: var(--verde);
+    }
+
+    /* Botones de categoría */
+    .botones-categoria {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-cat {
+      padding: 14px 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      background: var(--blanco);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .btn-cat .emoji {
+      display: block;
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    /* Estado activo/seleccionado de cada categoría */
+    .btn-cat[data-cat="Ropa"].activo {
+      background: var(--ropa-color);
+      border-color: var(--ropa-color);
+      color: white;
+    }
+
+    .btn-cat[data-cat="Bazar"].activo {
+      background: var(--bazar-color);
+      border-color: var(--bazar-color);
+      color: white;
+    }
+
+    .btn-cat[data-cat="Electro"].activo {
+      background: var(--electro-color);
+      border-color: var(--electro-color);
+      color: white;
+    }
+
+    /* Botón de guardar */
+    .btn-guardar {
+      width: 100%;
+      padding: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: var(--verde);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+
+    .btn-guardar:hover   { background: var(--verde-dk); }
+    .btn-guardar:active  { transform: scale(0.98); }
+    .btn-guardar:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    /* =============================================
+       TOTALES
+       ============================================= */
+
+    .total-grande {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--verde-dk);
+      text-align: center;
+      margin: 4px 0 16px;
+    }
+
+    .totales-cats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .total-cat {
+      text-align: center;
+      padding: 12px 6px;
+      border-radius: 12px;
+      background: var(--gris-lt);
+    }
+
+    .total-cat .cat-emoji { font-size: 1.4rem; }
+    .total-cat .cat-nombre {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 2px 0;
+      opacity: 0.7;
+    }
+    .total-cat .cat-monto {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .total-cat.ropa   { border-top: 3px solid var(--ropa-color);   }
+    .total-cat.bazar  { border-top: 3px solid var(--bazar-color);  }
+    .total-cat.electro { border-top: 3px solid var(--electro-color); }
+
+    /* Totales de medio de pago (2 columnas) */
+    .totales-medios {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .total-medio {
+      text-align: center;
+      padding: 12px 6px;
+      border-radius: 12px;
+      background: var(--gris-lt);
+    }
+
+    .total-medio .medio-emoji  { font-size: 1.4rem; }
+    .total-medio .medio-nombre {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 2px 0;
+      opacity: 0.7;
+    }
+    .total-medio .medio-monto  { font-size: 1rem; font-weight: 800; }
+
+    .total-medio.efectivo      { border-top: 3px solid var(--efectivo-color); }
+    .total-medio.transferencia { border-top: 3px solid var(--transferencia-color); }
+
+    /* Botones de medio de pago */
+    .botones-medio {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-medio {
+      padding: 14px 8px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      background: var(--blanco);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .btn-medio .emoji { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+
+    .btn-medio[data-medio="Efectivo"].activo {
+      background: var(--efectivo-color);
+      border-color: var(--efectivo-color);
+      color: white;
+    }
+
+    .btn-medio[data-medio="Transferencia"].activo {
+      background: var(--transferencia-color);
+      border-color: var(--transferencia-color);
+      color: white;
+    }
+
+    /* Pill de medio de pago en lista de ventas */
+    .venta-medio {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .venta-medio.Efectivo {
+      background: #d5f5e3;
+      color: #1e8449;
+    }
+
+    .venta-medio.Transferencia {
+      background: #e8daef;
+      color: #6c3483;
+    }
+
+    /* =============================================
+       FILTRO DE FECHA
+       ============================================= */
+
+    .filtro-fecha {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filtro-fecha select {
+      flex: 1;
+      padding: 10px 12px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      background: white;
+      outline: none;
+    }
+
+    /* =============================================
+       LISTA DE VENTAS
+       ============================================= */
+
+    .lista-ventas {
+      list-style: none;
+    }
+
+    .venta-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gris-lt);
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .venta-item:last-child { border-bottom: none; }
+
+    .venta-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .venta-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .venta-badge.Ropa    { background: #f3e6ff; }
+    .venta-badge.Bazar   { background: #fef0e0; }
+    .venta-badge.Electro { background: #e0f0fb; }
+
+    .venta-cat {
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0.6;
+      text-transform: uppercase;
+    }
+
+    .venta-monto {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    /* Botón eliminar */
+    .btn-eliminar {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      line-height: 1;
+    }
+
+    .btn-eliminar:hover { background: #fdecea; }
+
+    /* Mensaje cuando no hay ventas */
+    .sin-ventas {
+      text-align: center;
+      padding: 24px;
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+
+    /* =============================================
+       MENSAJE DE FEEDBACK (toast)
+       ============================================= */
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--texto);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    #toast.visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.error { background: var(--rojo); }
+    #toast.ok    { background: var(--verde-dk); }
+  </style>
+</head>
+
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <h1>🏷️ Feria del Usado</h1>
+    <p>Registro de ventas del día</p>
+  </header>
+
+  <div class="contenedor">
+
+    <!-- ==========================================
+         TARJETA 1: FORMULARIO DE VENTA
+         ========================================== -->
+    <div class="card">
+      <h2>➕ Nueva Venta</h2>
+
+      <!-- Campo: monto -->
+      <div class="campo">
+        <label for="monto">Monto ($)</label>
+        <input
+          type="number"
+          id="monto"
+          class="input-monto"
+          placeholder="0"
+          min="1"
+          inputmode="numeric"
+        />
+      </div>
+
+      <!-- Campo: categoría con botones grandes -->
+      <div class="campo">
+        <label>Categoría</label>
+        <div class="botones-categoria">
+          <button class="btn-cat" data-cat="Ropa"    onclick="seleccionarCat(this)">
+            <span class="emoji">👗</span> Ropa
+          </button>
+          <button class="btn-cat" data-cat="Bazar"   onclick="seleccionarCat(this)">
+            <span class="emoji">🏠</span> Bazar
+          </button>
+          <button class="btn-cat" data-cat="Electro" onclick="seleccionarCat(this)">
+            <span class="emoji">📱</span> Electro
+          </button>
+        </div>
+      </div>
+
+      <!-- Campo: medio de pago -->
+      <div class="campo">
+        <label>Medio de Pago</label>
+        <div class="botones-medio">
+          <button class="btn-medio" data-medio="Efectivo" onclick="seleccionarMedio(this)">
+            <span class="emoji">💵</span> Efectivo
+          </button>
+          <button class="btn-medio" data-medio="Transferencia" onclick="seleccionarMedio(this)">
+            <span class="emoji">📲</span> Transferencia
+          </button>
+        </div>
+      </div>
+
+      <!-- Botón guardar -->
+      <button class="btn-guardar" onclick="guardarVenta()">
+        💾 Registrar Venta
+      </button>
+    </div>
+
+    <!-- ==========================================
+         TARJETA 2: TOTALES DEL DÍA
+         ========================================== -->
+    <div class="card">
+      <h2>📊 Totales del Día</h2>
+      <div class="total-grande" id="total-general">$0</div>
+      <div class="totales-cats">
+        <div class="total-cat ropa">
+          <div class="cat-emoji">👗</div>
+          <div class="cat-nombre">Ropa</div>
+          <div class="cat-monto" id="total-ropa">$0</div>
+        </div>
+        <div class="total-cat bazar">
+          <div class="cat-emoji">🏠</div>
+          <div class="cat-nombre">Bazar</div>
+          <div class="cat-monto" id="total-bazar">$0</div>
+        </div>
+        <div class="total-cat electro">
+          <div class="cat-emoji">📱</div>
+          <div class="cat-nombre">Electro</div>
+          <div class="cat-monto" id="total-electro">$0</div>
+        </div>
+      </div>
+
+      <!-- Por medio de pago -->
+      <div class="totales-medios">
+        <div class="total-medio efectivo">
+          <div class="medio-emoji">💵</div>
+          <div class="medio-nombre">Efectivo</div>
+          <div class="medio-monto" id="total-efectivo">$0</div>
+        </div>
+        <div class="total-medio transferencia">
+          <div class="medio-emoji">📲</div>
+          <div class="medio-nombre">Transferencia</div>
+          <div class="medio-monto" id="total-transferencia">$0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TARJETA 3: GRÁFICOS
+         ========================================== -->
+    <div class="card" id="card-grafico" style="display:none;">
+      <h2>📈 Distribución por Categoría</h2>
+
+      <!-- Leyenda categoría -->
+      <div style="display:flex; justify-content:center; gap:16px; margin-bottom:12px; font-size:0.8rem; font-weight:700;">
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="width:11px;height:11px;border-radius:3px;background:var(--ropa-color);display:inline-block;"></span> Ropa
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="width:11px;height:11px;border-radius:3px;background:var(--bazar-color);display:inline-block;"></span> Bazar
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="width:11px;height:11px;border-radius:3px;background:var(--electro-color);display:inline-block;"></span> Electro
+        </span>
+      </div>
+      <div style="position:relative; width:100%; height:200px;">
+        <canvas id="grafico-categorias"
+          role="img"
+          aria-label="Gráfico de torta con distribución de ventas por categoría">
+        </canvas>
+      </div>
+
+      <!-- Separador -->
+      <div style="border-top:2px solid var(--gris-lt); margin:20px 0 16px;"></div>
+
+      <h2 style="margin-bottom:14px;">💳 Efectivo vs Transferencia</h2>
+
+      <!-- Leyenda medios -->
+      <div style="display:flex; justify-content:center; gap:16px; margin-bottom:12px; font-size:0.8rem; font-weight:700;">
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="width:11px;height:11px;border-radius:3px;background:var(--efectivo-color);display:inline-block;"></span> Efectivo
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;">
+          <span style="width:11px;height:11px;border-radius:3px;background:var(--transferencia-color);display:inline-block;"></span> Transferencia
+        </span>
+      </div>
+      <div style="position:relative; width:100%; height:200px;">
+        <canvas id="grafico-medios"
+          role="img"
+          aria-label="Gráfico de torta con distribución de ventas por medio de pago">
+        </canvas>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         TARJETA 4: LISTA DE VENTAS
+         ========================================== -->
+    <div class="card">
+      <h2>🧾 Ventas Registradas</h2>
+
+      <!-- Filtro por fecha -->
+      <div class="campo filtro-fecha">
+        <label style="white-space:nowrap; font-size:0.85rem;">📅 Día:</label>
+        <select id="filtro-fecha" onchange="cargarVentas()">
+          <!-- Se llena dinámicamente con JavaScript -->
+        </select>
+      </div>
+
+      <!-- Lista de ventas (se llena con JavaScript) -->
+      <ul class="lista-ventas" id="lista-ventas">
+        <li class="sin-ventas">Cargando ventas...</li>
+      </ul>
+    </div>
+
+  </div><!-- fin .contenedor -->
+
+  <!-- Toast de feedback -->
+  <div id="toast"></div>
+
+
+  <script>
+    // ============================================================
+    // VARIABLES GLOBALES
+    // ============================================================
+
+    // Categoría actualmente seleccionada (null = ninguna)
+    let categoriaSeleccionada = null;
+
+    // Medio de pago actualmente seleccionado (null = ninguno)
+    let medioSeleccionado = null;
+
+    // Fecha de hoy en formato YYYY-MM-DD
+    const hoy = new Date().toISOString().split("T")[0];
+
+    // Instancias de los gráficos Chart.js
+    let graficoInstance = null;
+    let graficoMediosInstance = null;
+
+
+    // ============================================================
+    // AL CARGAR LA PÁGINA
+    // ============================================================
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await cargarFechas();  // Llenar el selector de fechas primero
+      await cargarVentas();  // Recién después cargar ventas (necesita el select listo)
+    });
+
+
+    // ============================================================
+    // SELECCIONAR CATEGORÍA
+    // ============================================================
+
+    function seleccionarCat(btn) {
+      // Quitamos la clase "activo" de todos los botones
+      document.querySelectorAll(".btn-cat").forEach(b => b.classList.remove("activo"));
+
+      // Activamos el botón clickeado
+      btn.classList.add("activo");
+
+      // Guardamos la categoría elegida
+      categoriaSeleccionada = btn.dataset.cat;
+    }
+
+
+    // ============================================================
+    // SELECCIONAR MEDIO DE PAGO
+    // ============================================================
+
+    function seleccionarMedio(btn) {
+      document.querySelectorAll(".btn-medio").forEach(b => b.classList.remove("activo"));
+      btn.classList.add("activo");
+      medioSeleccionado = btn.dataset.medio;
+    }
+
+
+    // ============================================================
+    // GUARDAR UNA VENTA
+    // ============================================================
+
+    async function guardarVenta() {
+      const montoInput = document.getElementById("monto");
+      const monto = parseFloat(montoInput.value);
+
+      // Validaciones del lado del cliente
+      if (!monto || monto <= 0) {
+        mostrarToast("⚠️ Ingresá un monto válido", "error");
+        montoInput.focus();
+        return;
+      }
+
+      if (!categoriaSeleccionada) {
+        mostrarToast("⚠️ Seleccioná una categoría", "error");
+        return;
+      }
+
+      if (!medioSeleccionado) {
+        mostrarToast("⚠️ Seleccioná efectivo o transferencia", "error");
+        return;
+      }
+
+      // Deshabilitar el botón para evitar doble envío
+      const btnGuardar = document.querySelector(".btn-guardar");
+      btnGuardar.disabled = true;
+      btnGuardar.textContent = "Guardando...";
+
+      try {
+        // Llamar al backend para guardar la venta
+        const resp = await fetch("/api/ventas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            monto:      monto,
+            categoria:  categoriaSeleccionada,
+            medio_pago: medioSeleccionado
+          })
+        });
+
+        if (resp.ok) {
+          // Limpiar el formulario
+          montoInput.value = "";
+          document.querySelectorAll(".btn-cat").forEach(b => b.classList.remove("activo"));
+          document.querySelectorAll(".btn-medio").forEach(b => b.classList.remove("activo"));
+          categoriaSeleccionada = null;
+          medioSeleccionado = null;
+
+          // Actualizar la lista y los totales
+          await cargarFechas();
+          await cargarVentas();
+
+          mostrarToast("✅ Venta registrada", "ok");
+          montoInput.focus();
+        } else {
+          const err = await resp.json();
+          mostrarToast("❌ " + (err.error || "Error al guardar"), "error");
+        }
+
+      } catch (e) {
+        mostrarToast("❌ Error de conexión", "error");
+      }
+
+      btnGuardar.disabled = false;
+      btnGuardar.textContent = "💾 Registrar Venta";
+    }
+
+
+    // ============================================================
+    // CARGAR LISTA DE FECHAS (para el filtro)
+    // ============================================================
+
+    async function cargarFechas() {
+      const select = document.getElementById("filtro-fecha");
+      const valorActual = select.value; // Recordar qué fecha estaba seleccionada
+
+      try {
+        const resp = await fetch("/api/fechas");
+        const data = await resp.json();
+
+        // Limpiar opciones actuales
+        select.innerHTML = "";
+
+        // Si el día de hoy no aparece aún (sin ventas), lo agregamos igual
+        let fechas = data.fechas;
+        if (!fechas.includes(hoy)) fechas.unshift(hoy);
+
+        // Agregar cada fecha como opción
+        fechas.forEach(f => {
+          const opt = document.createElement("option");
+          opt.value = f;
+          opt.textContent = formatearFecha(f);
+          select.appendChild(opt);
+        });
+
+        // Restaurar la selección anterior o usar "hoy" por defecto
+        const valorNuevo = valorActual && fechas.includes(valorActual) ? valorActual : hoy;
+        select.value = valorNuevo;
+        // Si "hoy" no está en las opciones todavía, aseguramos que quede seleccionado
+        if (!select.value) select.value = select.options[0]?.value || hoy;
+
+      } catch (e) {
+        console.error("Error al cargar fechas", e);
+      }
+    }
+
+
+    // ============================================================
+    // CARGAR VENTAS DEL DÍA SELECCIONADO
+    // ============================================================
+
+    async function cargarVentas() {
+      const select = document.getElementById("filtro-fecha");
+      // Si el select aún no tiene valor (ej: sin ventas previas), usar hoy
+      const fecha = select.value || hoy;
+
+      try {
+        const resp = await fetch(`/api/ventas?fecha=${fecha}`);
+        const data = await resp.json();
+
+        // Actualizar totales
+        const totalGeneral = data.totales.Ropa + data.totales.Bazar + data.totales.Electro;
+        document.getElementById("total-general").textContent       = formatMonto(totalGeneral);
+        document.getElementById("total-ropa").textContent          = formatMonto(data.totales.Ropa);
+        document.getElementById("total-bazar").textContent         = formatMonto(data.totales.Bazar);
+        document.getElementById("total-electro").textContent       = formatMonto(data.totales.Electro);
+        document.getElementById("total-efectivo").textContent      = formatMonto(data.medios.Efectivo);
+        document.getElementById("total-transferencia").textContent = formatMonto(data.medios.Transferencia);
+
+        // Actualizar gráficos
+        actualizarGrafico(data.totales, data.medios);
+
+        // Actualizar lista de ventas
+        const lista = document.getElementById("lista-ventas");
+
+        if (data.ventas.length === 0) {
+          lista.innerHTML = '<li class="sin-ventas">📭 Sin ventas en este día</li>';
+          return;
+        }
+
+        // Emojis y colores por categoría
+        const catInfo = {
+          Ropa:    { emoji: "👗" },
+          Bazar:   { emoji: "🏠" },
+          Electro: { emoji: "📱" }
+        };
+
+        // Construir los items de la lista
+        lista.innerHTML = data.ventas.map(v => `
+          <li class="venta-item">
+            <div class="venta-info">
+              <div class="venta-badge ${v.categoria}">
+                ${catInfo[v.categoria]?.emoji || "📦"}
+              </div>
+              <div>
+                <div class="venta-cat">${v.categoria}</div>
+                <div class="venta-monto">${formatMonto(v.monto)}</div>
+                <span class="venta-medio ${v.medio_pago}">${v.medio_pago === 'Efectivo' ? '💵' : '📲'} ${v.medio_pago}</span>
+              </div>
+            </div>
+            <button
+              class="btn-eliminar"
+              onclick="eliminarVenta(${v.id})"
+              title="Eliminar esta venta"
+            >🗑️</button>
+          </li>
+        `).join("");
+
+      } catch (e) {
+        console.error("Error al cargar ventas", e);
+      }
+    }
+
+
+    // ============================================================
+    // ELIMINAR UNA VENTA
+    // ============================================================
+
+    async function eliminarVenta(id) {
+      // Confirmar antes de borrar
+      if (!confirm("¿Eliminar esta venta?")) return;
+
+      try {
+        const resp = await fetch(`/api/ventas/${id}`, { method: "DELETE" });
+
+        if (resp.ok) {
+          await cargarVentas();
+          mostrarToast("🗑️ Venta eliminada", "ok");
+        } else {
+          mostrarToast("❌ No se pudo eliminar", "error");
+        }
+
+      } catch (e) {
+        mostrarToast("❌ Error de conexión", "error");
+      }
+    }
+
+
+    // ============================================================
+    // GRÁFICO DE TORTA POR CATEGORÍA
+    // ============================================================
+
+    function actualizarGrafico(totales, medios) {
+      const cardGrafico = document.getElementById("card-grafico");
+      const ropa    = totales.Ropa    || 0;
+      const bazar   = totales.Bazar   || 0;
+      const electro = totales.Electro || 0;
+      const total   = ropa + bazar + electro;
+
+      // Ocultar la tarjeta si no hay ventas
+      if (total === 0) {
+        cardGrafico.style.display = "none";
+        return;
+      }
+      cardGrafico.style.display = "block";
+
+      const efectivo      = medios?.Efectivo      || 0;
+      const transferencia = medios?.Transferencia || 0;
+
+      // ---- Gráfico de categorías ----
+      const canvas = document.getElementById("grafico-categorias");
+      const colores = {
+        Ropa:    getComputedStyle(document.documentElement).getPropertyValue('--ropa-color').trim()    || "#9b59b6",
+        Bazar:   getComputedStyle(document.documentElement).getPropertyValue('--bazar-color').trim()   || "#e67e22",
+        Electro: getComputedStyle(document.documentElement).getPropertyValue('--electro-color').trim() || "#2980b9",
+      };
+
+      const makeTooltip = (tot) => ({
+        callbacks: {
+          label: ctx => {
+            const pct = Math.round(ctx.parsed / tot * 100);
+            return ` ${formatMonto(ctx.parsed)}  (${pct}%)`;
+          }
+        }
+      });
+
+      const baseOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "58%",
+        plugins: { legend: { display: false } }
+      };
+
+      if (graficoInstance) {
+        graficoInstance.data.datasets[0].data = [ropa, bazar, electro];
+        graficoInstance.options.plugins.tooltip = makeTooltip(total);
+        graficoInstance.update();
+      } else {
+        graficoInstance = new Chart(canvas, {
+          type: "doughnut",
+          data: {
+            labels: ["Ropa", "Bazar", "Electro"],
+            datasets: [{
+              data: [ropa, bazar, electro],
+              backgroundColor: [colores.Ropa, colores.Bazar, colores.Electro],
+              borderWidth: 2, borderColor: "#ffffff", hoverOffset: 8
+            }]
+          },
+          options: { ...baseOpts, plugins: { ...baseOpts.plugins, tooltip: makeTooltip(total) } }
+        });
+      }
+
+      // ---- Gráfico de medios de pago ----
+      const canvas2 = document.getElementById("grafico-medios");
+      const totalMedios = efectivo + transferencia;
+      const colEfectivo      = getComputedStyle(document.documentElement).getPropertyValue('--efectivo-color').trim()      || "#27ae60";
+      const colTransferencia = getComputedStyle(document.documentElement).getPropertyValue('--transferencia-color').trim() || "#8e44ad";
+
+      if (graficoMediosInstance) {
+        graficoMediosInstance.data.datasets[0].data = [efectivo, transferencia];
+        graficoMediosInstance.options.plugins.tooltip = makeTooltip(totalMedios);
+        graficoMediosInstance.update();
+      } else {
+        graficoMediosInstance = new Chart(canvas2, {
+          type: "doughnut",
+          data: {
+            labels: ["Efectivo", "Transferencia"],
+            datasets: [{
+              data: [efectivo, transferencia],
+              backgroundColor: [colEfectivo, colTransferencia],
+              borderWidth: 2, borderColor: "#ffffff", hoverOffset: 8
+            }]
+          },
+          options: { ...baseOpts, plugins: { ...baseOpts.plugins, tooltip: makeTooltip(totalMedios) } }
+        });
+      }
+    }
+
+
+    // ============================================================
+    // UTILIDADES
+    // ============================================================
+
+    /** Formatea un número como moneda argentina: $1.500 */
+    function formatMonto(n) {
+      return "$" + Math.round(n).toLocaleString("es-AR");
+    }
+
+    /** Convierte YYYY-MM-DD a algo más legible: "sáb 12/04" */
+    function formatearFecha(fechaStr) {
+      const [año, mes, dia] = fechaStr.split("-");
+      const d = new Date(año, mes - 1, dia);
+      const hoyDate = new Date();
+      // Si es hoy, mostrar "Hoy"
+      if (fechaStr === hoy) return `Hoy (${dia}/${mes})`;
+      const dias = ["dom","lun","mar","mié","jue","vie","sáb"];
+      return `${dias[d.getDay()]} ${dia}/${mes}`;
+    }
+
+    /** Muestra un mensaje temporal (toast) en la parte inferior */
+    function mostrarToast(mensaje, tipo = "ok") {
+      const toast = document.getElementById("toast");
+      toast.textContent = mensaje;
+      toast.className = tipo; // clase "ok" o "error"
+      toast.classList.add("visible");
+
+      setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 2200);
+    }
+
+    // Permitir guardar con Enter en el campo monto
+    document.getElementById("monto").addEventListener("keydown", e => {
+      if (e.key === "Enter") guardarVenta();
+    });
+
+  </script>
+</body>
+</html>
